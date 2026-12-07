@@ -33,7 +33,31 @@ const Chapter = ( { book, chapter, index } ) => {
 	const currentReference = reference[ index ];
 	const startVerse = currentReference.verse;
 	const endVerse = currentReference.endVerse;
-	const numberOfVerses = getNumberOfVerses( { book, chapter } );
+	const inSync = areReferencesInSync( reference );
+	const versionsShown = inSync
+		? reference.map( ( { version } ) => version )
+		: [ currentReference.version ];
+
+	// Some translations split verses differently from the KJV (e.g. the ESV
+	// has 15 verses in 3 John where the KJV has 14), so don't let the KJV
+	// verse count cut off verses that exist in the versions being shown.
+	const numberOfVerses = useSelector( ( state ) => {
+		const kjvCount = getNumberOfVerses( { book, chapter } );
+		if ( book === 'Harmony' ) {
+			return kjvCount;
+		}
+		return versionsShown.reduce( ( max, version ) => {
+			const versionData =
+				state.data[ mapVersionToData( book, version ) ];
+			const chapterData =
+				versionData &&
+				versionData[ book ] &&
+				versionData[ book ][ chapter - 1 ];
+			return chapterData && chapterData.length > max
+				? chapterData.length
+				: max;
+		}, kjvCount );
+	} );
 	const verseMap = [];
 	for ( let number = 0; number < numberOfVerses; number++ ) {
 		verseMap.push( number );
@@ -277,7 +301,7 @@ const Chapter = ( { book, chapter, index } ) => {
 			<div className={ styles.invisible } ref={ textToCopyRef }>
 				{ textToCopyText }
 			</div>
-			{ areReferencesInSync( reference )
+			{ inSync
 				? getSyncVerses()
 				: getDifferentVerses( version ) }
 		</div>
