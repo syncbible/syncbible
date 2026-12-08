@@ -32,6 +32,9 @@
 	border-right: 1px solid var(--mid);
 	display: flex;
 	justify-content: center;
+	// If the columns still don't fit, overflow to the right instead of off
+	// both edges, so the first column is never unreachable.
+	justify-content: safe center;
 	margin: 0 auto;
 }
 

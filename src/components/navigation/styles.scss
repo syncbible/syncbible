@@ -4,18 +4,24 @@
 	border-left: 1px solid var(--mid);
 	display: flex;
 
-	width: $total-column-width;
+	// Shrink with the reading columns below so that several columns still
+	// fit on screen, rather than pushing the version menu off the edge.
+	flex: 1 1 0;
+	min-width: 0;
+	max-width: $total-column-width;
 
 	&:first-of-type {
 		border-left: none;
 	}
 
 	&:last-of-type {
-		width: $total-column-width - ( $dock-height * 2 );
+		max-width: $total-column-width - ( $dock-height * 2 );
 	}
 
 	select {
 		border-right: none;
 		border-top: none;
+		// Keep the version menu usable; the reference input shrinks instead.
+		flex: 0 0 auto;
 	}
 }
